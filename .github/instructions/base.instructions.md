@@ -311,8 +311,6 @@ This is required so reviewers can influence the approach before code is changed.
 ### Logging Guidance
 
 - Startup log messages (not noisy warnings) for important configuration trade-offs.
-- Automatic cleanup or repair jobs log **Information** when there was nothing to do, **Warning** when they delete
-  or change data.
 - **Structured logging:** use message templates with named placeholders (`"User {UserId} logged in"`), never string
   interpolation — the placeholders become queryable properties.
 - **Log an exception once, where it is handled** (the boundary where it becomes visible: background worker loop,
@@ -320,6 +318,32 @@ This is required so reviewers can influence the approach before code is changed.
 - **Never swallow exceptions silently.** A `catch` that neither rethrows nor logs must state in a comment why the
   error is fully handled.
 - Never log secrets, tokens, or personal data (see [Privacy](#privacy--data-minimization)).
+
+#### Log Levels
+
+The level states **what happened**, not how much it hurts. Grading failures by their impact is a judgment that
+drifts from author to author; these definitions need none.
+
+| Level | Meaning | Examples |
+|---|---|---|
+| `Critical` | The application cannot be used | Startup failed; the database cannot be opened or re-created |
+| `Error` | Something that was attempted failed — a user request or an internal step | A send or save failed; a cleanup item could not be deleted; a lease could not be released |
+| `Warning` | Not a failure (yet), but it needs attention or stays degraded | A retry is in progress; a fallback replaced unusable outside input; missing configuration keeps a feature off |
+| `Information` | The expected course | A milestone; a rejected command; a job did its regular work; a reset was requested |
+| `Debug` | Diagnostics of expected conditions, for developers | A connectivity probe found a backend offline |
+| `Trace` | Step-by-step detail, for implementers | — |
+
+- **A caught exception that ends an attempt is an `Error`** — whether the attempt was a user request or an internal
+  step (own storage, file system, interop, a subscriber). It stays an `Error` when a later run retries it, when it
+  heals by itself (a lease that expires), and when a fallback keeps the application usable.
+- **`Warning` instead of `Error` in exactly two cases:** a retry is still in progress within the same operation; or
+  outside input was unusable — model output, a fetched asset, a user-supplied file — and the application handled it
+  as designed (a fallback, or a categorized rejection shown to the user).
+- **A failure that is an expected operating condition** (offline, a backend unreachable during a probe) is `Debug`
+  or `Information`; a comment at the `catch` says why it is expected.
+- **Automatic cleanup or repair jobs** log `Information` for their regular work — nothing to do, or the deletions
+  they exist for — and `Warning` when they repair something that should not exist or cannot finish everything.
+  Every item that fails is logged as an `Error`.
 
 ---
 
