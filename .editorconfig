@@ -61,10 +61,11 @@ insert_final_newline = true
 # ===================================================
 [**Tests/**.cs]
 # xUnit1051: "Use TestContext.Current.CancellationToken for responsive test cancellation."
-# Downgraded to suggestion because many tests intentionally control their CancellationToken
-# (e.g., cancellation-behavior tests, timeout tests). The global safety net in
-# xunit.runner.json (longRunningTestSeconds: 10) already catches runaway tests.
-dotnet_diagnostic.xUnit1051.severity = suggestion
+# Kept as a warning: a call without a token keeps waiting after the test was canceled or timed out — the
+# longRunningTestSeconds setting in xunit.runner.json only reports long-running tests, it does not abort them.
+# The rule flags only calls that pass no token; a test that controls its own token passes it explicitly
+# (linked to TestContext.Current.CancellationToken via CancellationTokenSource.CreateLinkedTokenSource()).
+dotnet_diagnostic.xUnit1051.severity = warning
 
 # xUnit2013: "Do not use equality check to check for collection size."
 # Downgraded to suggestion because Assert.Equal(expectedCount, collection.Count) is

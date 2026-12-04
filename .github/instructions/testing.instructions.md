@@ -427,6 +427,20 @@ Example:
 | Synchronous `.Wait()` on a primitive | ✅ Yes | Prefer the primitive's timeout overload (`Wait(TimeSpan)` + assert the result); `Task.Run(...)` + `WaitAsync` only if none exists — a hang then blocks a pool thread, so comment it |
 | Enqueue/set calls, property access, assertions | ❌ No | Not intentional waits |
 
+**Passing the test's cancellation token.** Every call that accepts a `CancellationToken` gets
+`TestContext.Current.CancellationToken` (xUnit1051, a build error), so a canceled or timed-out test stops waiting at once
+instead of running until its `WaitAsync()` bound expires:
+
+- This includes `Task.Run()`, `Task.Delay()`, stream and pipe calls, and the bound itself:
+  `WaitAsync(TimeSpan, CancellationToken)`.
+- A test that cancels on its own creates its source with
+  `CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken)` — never an unlinked
+  `new CancellationTokenSource()`.
+- Test infrastructure reads `TestContext.Current.CancellationToken` itself instead of taking it as a parameter.
+- **Exception: cleanup.** A wait that must finish even after the test was canceled (a teardown waiting for a killed
+  process, a wait that keeps memory mapped while threads still use it) passes `CancellationToken.None`, with a comment
+  saying why, and stays bounded by its `WaitAsync(TimeSpan)`.
+
 **Disposing the SUT.** Never declare the SUT with `await using`: a hanging `DisposeAsync()` would block the run
 instead of failing the test. Dispose it in the test class teardown instead:
 
