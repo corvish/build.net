@@ -21,6 +21,17 @@ applyTo: "**"
 - Use `<remarks>` for additional details, `<example>` for usage samples when helpful.
 - **Use the full 140-character line width** in XML documentation. Break at logical points (end of sentence) rather than
   at arbitrary positions.
+- **`<summary>` and `<remarks>` never share a line with their text.** The opening tag, the text and the closing tag
+  each get their own line — also when everything would fit on one line; a sentence squeezed between its tags is hard to
+  read. `<param>`, `<typeparam>`, `<value>`, `<returns>` and `<exception>` stay on one line as long as they fit.
+
+  ```csharp
+  /// <summary>
+  /// Gets the number of stored items.
+  /// </summary>
+  /// <param name="index">The zero-based index of the item.</param>
+  ```
+
 - For `cancellationToken` parameters, use the standard phrasing: `A token to cancel the operation.` Context-specific
   phrasings are allowed as exceptions.
 - **Partial types carry their type-level XMLDoc in exactly one file.** The compiler merges `<summary>` / `<remarks>`
