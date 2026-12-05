@@ -44,7 +44,7 @@ data layer) says so in its first note. If a tool did not load a topic file (for 
 | File | Covers |
 |---|---|
 | `base.instructions.md` | General, architecture, workflow, review, logging, naming, commits (this file) |
-| [csharp.instructions.md](csharp.instructions.md) | XMLDoc, type choices, null handling, exceptions, equality, async |
+| [csharp.instructions.md](csharp.instructions.md) | XMLDoc, type choices, null handling, exceptions, equality, async, formatting |
 | [ui.instructions.md](ui.instructions.md) | UI discipline, rendered elements, accessibility, localization, theming |
 | [testing.instructions.md](testing.instructions.md) | Test authoring, structure, determinism, coverage, test SQL |
 | [data.instructions.md](data.instructions.md) | Entities, `DbContext`, migrations, service APIs |

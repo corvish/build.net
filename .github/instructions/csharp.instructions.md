@@ -8,7 +8,7 @@ applyTo: "**"
 <!-- Consumer repos receive a copy on every build — never edit the copy, change build.net instead. -->
 
 > [!NOTE]
-> C#-specific rules: XML documentation, code patterns, and class layout.
+> C#-specific rules: XML documentation, code patterns, class layout, and formatting.
 >
 > Placeholders (`<Product>`, `<UiPrefix>`) and general rules are explained in
 > [base.instructions.md](base.instructions.md); the concrete placeholder values come from the repo instructions,
@@ -17,7 +17,8 @@ applyTo: "**"
 ## XML Documentation
 
 - Add complete XML documentation (`<summary>`, `<param>`, `<returns>`, `<exception>`) for **every member** you add
-  or change — not just public APIs; internal and private members matter to maintainers too.
+  or change — not just public APIs; internal and private members matter to maintainers too. The only exception are
+  fields whose name and type say everything (see [Formatting](#formatting)).
 - Use `<remarks>` for additional details, `<example>` for usage samples when helpful.
 - **Use the full 140-character line width** in XML documentation. Break at logical points (end of sentence) rather than
   at arbitrary positions.
@@ -348,3 +349,28 @@ public struct Enumerator { }
 
 Implicit implementations (`public void Bar()`) and base class overrides are core API — they belong at the top without
 a region.
+
+---
+
+## Formatting
+
+The layout is decided by the formatter: the ReSharper cleanup profile `Custom Full Cleanup` and `.editorconfig`, both
+provided by `build.net`. Write code so that a cleanup run changes nothing.
+
+- **Run the cleanup on every changed C# file before handing over a change** — twice, because some rewrites only
+  settle in the second pass. The second pass must change nothing; build afterwards.
+- **Never run the cleanup on `.razor` files.** It re-indents their markup and moves `@using` directives above the file
+  header. Razor files are formatted by hand.
+- **`var` or explicit type:** built-in types are written out (`int count = 0;`). Other types use `var` when the type
+  is evident from the right-hand side, and the explicit type otherwise.
+- **Discards carry their type** (`out string? _`). For an `out` parameter that may be `null`, write the nullable type
+  yourself — the cleanup adds the type without the `?`, which breaks the build.
+- **Braces:** the body of an `if`, an `else` or a loop gets braces when it spans several lines; a body of one line
+  may stand without.
+- **A parameter or argument list that does not fit on one line** is broken into one entry per line.
+- **Fields come in two forms.** A field whose name and type say everything (an injected dependency, a stored
+  constructor argument) has no comment; such fields form one block. A field that needs explaining — mutable state,
+  a unit, an invariant, the reason for a constant's value — gets XMLDoc and is separated from its neighbors by a
+  blank line. Never explain a field with a trailing `//` comment.
+- **Paragraphs in XML documentation** are separated with `<para>` or a `<list>`, never with an empty `///` line.
+- **Never break a documentation line inside a tag** (`<see cref="..."/>`) — break in front of the tag.
