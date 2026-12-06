@@ -178,6 +178,11 @@ for concrete reasons (time pressure, scope, risk). Never take this path on your 
   imported or legacy code), do not copy the deviation: point it out and propose aligning it as a separate step before
   building on it.
 - **Line length limit: 140 characters.** Use the available width — don't break lines unnecessarily short.
+- **Tabs indent, spaces align.** In a file that is indented with tabs, a tab stands for one indentation level and for
+  nothing else. Text that lines up under something on the line above — a wrapped comment under its label, a wrapped
+  attribute under the first one, a wrapped argument — gets the tabs of its indentation level and then spaces. Alignment
+  made of tabs lines up at one tab width only and is shifted in every viewer that uses another. Some edit tools turn
+  leading spaces into tabs: after editing such a file, check the leading characters of the lines you changed.
 - **Comment non-obvious decisions.** When a choice isn't immediately self-evident (empty templates, suppressed defaults,
   workarounds, defensive guards, intentional no-ops), add a comment explaining *why* — not *what*. If someone might
   later ask "why was this done this way?", a comment is mandatory.
