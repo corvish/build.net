@@ -294,6 +294,31 @@ This is required so reviewers can influence the approach before code is changed.
 - **Exception:** when a task is explicitly about repository instructions, instruction files may be updated
   immediately without waiting for a start signal.
 
+### Working Economically
+
+Every tool call, every line read and every line written costs the user money. Economy never lowers quality: the
+plan, the failing test before a fix, the proof that a test guards its fix, and the complete review of changed
+production code all stay. What is saved is work done twice.
+
+- **The most expensive step is a mistake found late.** Check a plan or a delegated task against the code before
+  handing it over. When a signature, a constructor or an interface changes, search **all** projects — test projects
+  included — for its callers and implementers first.
+- **Read with a purpose.** Search first, then read the range you need — not the whole file, and nothing that is
+  already in your context. Put independent reads into one step.
+- **Keep command output out of the conversation.** Run builds and tests quietly, write long output to a file, and
+  read only the summary and the failures.
+- **Verify once, properly.** While working, run the tests the change affects. Run the full verification (fresh
+  build, affected test projects) once, at the end. Repeat a run only for code that is concurrent or depends on
+  timing — a deterministic test that passed once passes again.
+- **Delegate with a short brief.** Rules that hold for every delegated task live in one file the brief points to; the
+  brief itself holds only the task: why, what to read first, the end state, the tests. Review the result — production
+  code completely, tests by sampling — instead of redoing the work, and do not poll a running agent.
+- **Keep the state in a file, not in the conversation.** In a task of many steps, a handover file in the session
+  workspace holds what the next step needs: decisions, the current state, open points — kept current, without history
+  that no longer matters. The conversation can then be compacted or restarted at every step boundary (e.g. after each
+  commit) without loss.
+- **Write short.** Answer what was asked. Do not repeat what the user already knows or what a file already says.
+
 ---
 
 ## Privacy & Data Minimization
