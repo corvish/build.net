@@ -30,7 +30,7 @@ Shared build infrastructure for Corvish .NET projects, consumed as a Git submodu
    ```
 
    Keep repository-specific values in the consumer: `TargetFramework`, `LangVersion`, `AnalysisLevel` (pinned per
-   repository), metadata. Extend lists by appending, e.g.
+   repository), metadata. Extend lists by appending; a warning exception also needs a comment that justifies it, e.g.
    `<WarningsNotAsErrors>$(WarningsNotAsErrors);CA1716</WarningsNotAsErrors>`.
 
    Fix a missing submodule with `git submodule update --init --recursive`. CI must check out submodules
