@@ -296,6 +296,9 @@ Members of a type appear in this order:
 
 Within each group, static members come before instance members.
 
+Theory data of a test class (`TheoryData` / `MemberData`) is the exception: the
+[testing rules](testing.instructions.md#theory-first-planning) place it, not this order.
+
 ### Type Structure
 
 Regions extend the member ordering; the full skeleton of a type is:

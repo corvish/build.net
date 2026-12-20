@@ -248,9 +248,14 @@ then checks the complete state the same way, and a newly added property only has
 - **Don't over-generalize.** Keep dedicated `[Fact]` tests when a scenario needs special setup/teardown, distinct
   assertions, or markedly better readability standalone.
 - Prefer `TheoryData<…>` over `IEnumerable<object[]>` for type safety.
-- **Test data placement:** when `TheoryData` / `MemberData` lives in the **same file** as its test, place it **before**
-  the test method. If it grows too large, move it to `FooTests.Bar.TestData.cs` (see [Organization
-  Model](#organization-model)).
+- **Test data placement** (`TheoryData` / `MemberData`) follows who uses the data. It is never collected at the top of
+  the test class — the member ordering of [csharp.instructions.md](csharp.instructions.md#member-ordering) does not
+  apply to it.
+  - Data that **one** test uses stands **directly before** that test method, in the same file. If it grows too large,
+    move it to `FooTests.Bar.TestData.cs`.
+  - Data that **several** tests use lives in its own file: `FooTests.Bar.TestData.cs` when the tests belong to one
+    scope (e.g. `FooTests.Comparison.TestData.cs` for the pairs all equality tests share), `FooTests.TestData.cs` when
+    tests of several files use it (see [Organization Model](#organization-model)).
 
 #### Test Data
 
@@ -270,7 +275,8 @@ Minimize test-only model types — reuse existing ones where possible. New test 
 | `FooTests.cs` | Anchor file: `partial class`, `[Trait(...)]`, optionally simple property tests (fewer than 5) |
 | `FooTests.Construction.cs` | Constructor and factory method tests |
 | `FooTests.Bar.cs` | Tests for method `Bar()` |
-| `FooTests.Bar.TestData.cs` | Test data (`MemberData`, `TheoryData`) for `Bar()` tests |
+| `FooTests.Bar.TestData.cs` | Test data (`MemberData`, `TheoryData`) that several `Bar()` tests share, or that is too large to stand before its test |
+| `FooTests.TestData.cs` | Test data that tests of several files share |
 | `FooTests.Properties.cs` | All property tests, each in `#region` |
 | `FooTests.Comparison.cs` | `Equals()`, `GetHashCode()`, equality/relational operators, `CompareTo` |
 | `FooTests.Helpers.cs` | Helper methods (factory, setup, assertion helpers) |
