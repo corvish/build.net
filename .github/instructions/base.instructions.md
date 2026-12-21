@@ -502,5 +502,14 @@ Clients must update their JSON parsing logic.
 
 ### Granularity
 
-- One commit = **one logical change**. Do not mix unrelated changes; do not bundle refactorings with behavior changes.
+- One commit = **one logical change**, complete on its own: the code, its tests, its documentation and its
+  user-facing texts go into the same commit. Do not mix unrelated changes; do not bundle refactorings with behavior
+  changes.
+- **Prefer small, precise commits — where the split makes sense.** Split off what stands alone and reads better
+  alone: pure moves and reorderings (a diff full of moved lines hides the few that really changed), a mechanical
+  rename, an independent second fix. A preparatory refactoring comes first, as its own commit; the behavior change
+  follows.
+- **Never chop a change artificially.** A commit that leaves out what belongs to it — a fix without its test, an API
+  change without its callers, a half that does not build — is worse than a larger one. Every commit builds and
+  passes the tests on its own.
 - Messages such as `fix`, `wip`, `stuff`, `minor changes`, or `cleanup` are not acceptable.
