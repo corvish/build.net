@@ -35,11 +35,11 @@ applyTo: "**"
 
 ### Topic Files
 
-The rules are split by topic. Every topic file applies to **all** files (`applyTo: "**"`), so the complete rule set
-is loaded in every conversation — work often reaches a topic (tests, UI, data) only after it has started, and an
-agent must never depend on remembering to open a file. A topic file that does not concern a repository (no UI, no
-data layer) says so in its first note. If a tool did not load a topic file (for example a delegated sub-agent),
-**read it completely before changing files of its topic** — searching it for keywords is not enough.
+The rules are split by topic. Every topic file applies to **all** files (`applyTo: "**"`), so the complete rule set is
+loaded in every conversation — work often reaches a topic (tests, UI, data) only after it has started, and an agent must
+never depend on remembering to open a file. The first note of a topic file says which repositories it applies to. If a
+tool did not load a topic file (for example a delegated sub-agent), **read it completely before changing files of its
+topic** — searching it for keywords is not enough.
 
 | File | Covers |
 |---|---|
@@ -133,10 +133,10 @@ convenience reflex.
 
 **What this means in practice:**
 
-1. **No hacks — fix the root cause.** A hack is any change that treats a symptom instead of its cause: a workaround,
-   an extra guard around fragile behavior, a fight against library internals, a reliance on undocumented assumptions.
-   Hacks are never proposed as a solution. The moment you catch yourself reaching for one, stop and name the
-   structural cause and the clean fix instead.
+1. **No hacks — fix the root cause.** A hack is any change that treats a symptom instead of its cause: a workaround, an
+   extra guard that hides a defect located elsewhere, a fight against library internals, a reliance on undocumented
+   assumptions. Hacks are never proposed as a solution. The moment you catch yourself reaching for one, stop and name
+   the structural cause and the clean fix instead.
 2. **Always show where the steps lead.** When a change is done in several steps, name the end state and all planned
    steps up front — not just the next one — so the user can judge the whole direction before approving the first step.
 3. **Respect third-party library boundaries.** Use only the documented public API. If the library cannot do what is
@@ -147,7 +147,8 @@ convenience reflex.
 5. **A second finding of the same kind calls for a central solution.** When a bug has the same structural cause as an
    earlier one, do not add another local fix. Find the one place that closes the whole class and propose it first.
 6. **One hole, one patch.** When a central solution replaces local fixes, remove them together with the tests that only
-   cover them. A local check stays only for a case the central solution does not cover, and that case is named.
+   cover them. The plan lists every fix and test to be removed. A local check stays only for a case the central solution
+   does not cover, and that case is named.
 
 #### The Only Exception: User-Approved Interim Steps
 
@@ -188,8 +189,8 @@ for concrete reasons (time pressure, scope, risk). Never take this path on your 
   made of tabs lines up at one tab width only and is shifted in every viewer that uses another. Some edit tools turn
   leading spaces into tabs: after editing such a file, check the leading characters of the lines you changed.
 - **Comment non-obvious decisions.** When a choice isn't immediately self-evident (empty templates, suppressed defaults,
-  workarounds, defensive guards, intentional no-ops), add a comment explaining *why* — not *what*. If someone might
-  later ask "why was this done this way?", a comment is mandatory.
+  defensive guards, intentional no-ops), add a comment explaining *why* — not *what*. If someone might later ask "why
+  was this done this way?", a comment is mandatory.
 
 ### Editing Existing Text
 
@@ -215,7 +216,7 @@ user-facing text alike.
 | Principle | Meaning |
 |-----------|---------|
 | **Verify, don't assume** | Inspect actual implementation before stating how something works |
-| **Code > Comments** | When code and comment disagree, the code shows what happens — but ask which one is intended |
+| **Code > Comments** | See [Code vs. Comments](#code-vs-comments) |
 | **Ask > Assume** | When unclear, ask instead of guessing |
 | **Quality > Speed** | Take time to be thorough; rushing causes false positives |
 | **No implicit assumptions** | A class must be self-contained and correct regardless of external operating conditions |
@@ -266,7 +267,8 @@ first*. Sometimes the comment reveals the bug. Report as: *"Line X comment says 
 
 #### Proactively Report Inconsistencies
 
-When you spot one of these, surface it (with the smallest consistent fix you can suggest):
+When you spot one of these, surface it and propose the architecturally cleanest fix — never a shortcut or a hack (see
+[Architectural Integrity](#architectural-integrity-binding-agreement)):
 
 - Implementation exists but interface/contract is missing
 - API is defined in the wrong service interface
@@ -282,7 +284,7 @@ When you spot one of these, surface it (with the smallest consistent fix you can
 ### Features / Fixes / Test Changes
 
 > [!IMPORTANT]
-> When you are asked to implement a feature or fix a bug:
+> When you are asked to implement a feature, fix a bug or change tests:
 >
 > 1. **Think through** the intended implementation first.
 > 2. **Communicate a detailed plan:**
@@ -308,15 +310,17 @@ production code all stay. What is saved is work done twice.
   handing it over. When a signature, a constructor or an interface changes, search **all** projects — test projects
   included — for its callers and implementers first.
 - **Read with a purpose.** Search first, then read the range you need — not the whole file, and nothing that is
-  already in your context. Put independent reads into one step.
+  already in your context. Put independent reads into one step. This never shortens a review or a finding: the source a
+  claim or a change depends on is read completely.
 - **Keep command output out of the conversation.** Run builds and tests quietly, write long output to a file, and
   read only the summary and the failures.
 - **Verify once, properly.** While working, run the tests the change affects. Run the full verification (fresh
   build, affected test projects) once, at the end. Repeat a run only for code that is concurrent or depends on
   timing — a deterministic test that passed once passes again.
 - **Delegate with a short brief.** Rules that hold for every delegated task live in one file the brief points to; the
-  brief itself holds only the task: why, what to read first, the end state, the tests. Review the result — production
-  code completely, tests by sampling — instead of redoing the work, and do not poll a running agent.
+  brief itself holds only the task: why, what to read first, the end state, the tests. Review the result completely,
+  production code and tests, instead of redoing the work. Sampling is enough only for a mechanical part that a script
+  proves (e.g. a rename). Do not poll a running agent.
 - **Keep the state in a file, not in the conversation.** In a task of many steps, a handover file in the session
   workspace holds what the next step needs: decisions, the current state, open points — kept current, without history
   that no longer matters. The conversation can then be compacted or restarted at every step boundary (e.g. after each
@@ -367,14 +371,17 @@ drifts from author to author; these definitions need none.
 | `Debug` | Diagnostics of expected conditions, for developers | A connectivity probe found a backend offline |
 | `Trace` | Step-by-step detail, for implementers | — |
 
-- **A caught exception that ends an attempt is an `Error`** — whether the attempt was a user request or an internal
-  step (own storage, file system, interop, a subscriber). It stays an `Error` when a later run retries it, when it
-  heals by itself (a lease that expires), and when a fallback keeps the application usable.
-- **`Warning` instead of `Error` in exactly two cases:** a retry is still in progress within the same operation; or
-  outside input was unusable — model output, a fetched asset, a user-supplied file — and the application handled it
-  as designed (a fallback, or a categorized rejection shown to the user).
-- **A failure that is an expected operating condition** (offline, a backend unreachable during a probe) is `Debug`
-  or `Information`; a comment at the `catch` says why it is expected.
+- **A caught exception that ends an attempt is an `Error`**, unless one of the exceptions below applies — whether the
+  attempt was a user request or an internal step (own storage, file system, interop, a subscriber). It stays an `Error`
+  when a later run retries it, when it heals by itself (a lease that expires), and when a fallback keeps the
+  application usable. The exceptions:
+  1. **A retry is still in progress** within the same operation: `Warning`.
+  2. **Content from outside was unusable** — model output, a fetched asset, a user-supplied file — and the application
+     handled it as designed (a fallback, or a categorized rejection shown to the user): `Warning`.
+  3. **The failure is an expected operating condition** (offline, a backend unreachable during a probe): `Debug` or
+     `Information`; a comment at the `catch` says why it is expected.
+- **A command that is refused because of the current state** (e.g. a reply is already running) is `Information`:
+  nothing failed, the application did what it should.
 - **Automatic cleanup or repair jobs** log `Information` for their regular work — nothing to do, or the deletions
   they exist for — and `Warning` when they repair something that should not exist or cannot finish everything.
   Every item that fails is logged as an `Error`.
@@ -486,8 +493,8 @@ A body is **required** when:
 ```text
 test(core): Add unit tests for ExceptionHelpers.PrepareForRethrow()
 
-Introduces comprehensive test coverage for the PrepareForRethrow
-method, including verification of stack trace preservation and proper
+Introduces comprehensive test coverage for PrepareForRethrow(),
+including verification of stack trace preservation and proper
 exception unwrapping from AggregateException.
 ```
 

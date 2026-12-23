@@ -8,7 +8,7 @@ Shared build infrastructure for Corvish .NET projects, consumed as a Git submodu
 |---|---|
 | `build.net.props` | Shared MSBuild defaults (nullable, warnings as errors, analyzers, XML docs). **Mandatory** import. |
 | `build.net.targets` | Shared MSBuild logic. Currently syncs the shared `*.instructions.md` files into the consumer repo on every local build. |
-| `.github/instructions/*.instructions.md` | Shared Copilot/agent rulebook: `base` (always loaded) plus topic files (`csharp`, `ui`, `testing`, `data`) loaded via `applyTo`. Consumer repos extend it with their own `.github/instructions/repo.instructions.md`. |
+| `.github/instructions/*.instructions.md` | Shared Copilot/agent rulebook: `base` plus topic files (`csharp`, `ui`, `testing`, `data`). All of them apply to every file (`applyTo: "**"`). Consumer repos extend it with their own `.github/instructions/repo.instructions.md`. |
 | `templates/repo.instructions.md` | Starting point for a consumer's `repo.instructions.md`. Copied once, then owned by the consumer. |
 | `.editorconfig` | Shared formatting and analyzer settings, synced to the consumer's root on every local build. |
 | `ReSharper.DotSettings` | Shared ReSharper/Rider code-style settings, injected as a layer by consumer solutions. |

@@ -134,13 +134,14 @@ contract of the parameter itself (same BCL convention as not documenting `OutOfM
 ### Async/Await
 
 - **Use `ConfigureAwait(false)` on every `await` in library code** to prevent deadlocks and keep code portable.
-- **Exception:** UI code that must resume on the UI thread / renderer context (e.g. Blazor components, especially
-  those using `IJSRuntime`; MAUI/WPF/WinForms view code) must use `ConfigureAwait(true)` (or omit it).
+- **Exception:** UI code that must resume on the UI thread / renderer context: components, view code (Blazor, MAUI, WPF,
+  WinForms), and services that afterwards use JS interop or change state a component shows. Services write
+  `ConfigureAwait(true)` out; components and view code may omit it.
 - **Test projects** follow a two-tier rule ([xUnit1030](https://xunit.net/xunit.analyzers/rules/xUnit1030)):
   - `[Fact]`/`[Theory]` **test methods** — do **not** use `ConfigureAwait(false)` (xUnit controls scheduling via
     `SynchronizationContext`). The same holds for the lifecycle methods xUnit calls on a test class
     (`InitializeAsync()`, `DisposeAsync()`): xUnit invokes them directly, like a test method, even though the analyzer
-    does not check them. A teardown therefore only forwards to a helper (`=> _disposables.DisposeAsync()`).
+    does not check them.
   - **Test infrastructure** (harnesses, helper classes, test-operation abstractions) — **do** use
     `ConfigureAwait(false)`, same as production library code. `ConfigureAwait(false)` inside a helper does not propagate
     up the call stack; the test method's own `await` still resumes on the xUnit context.

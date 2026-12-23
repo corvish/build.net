@@ -102,11 +102,11 @@ applyTo: "**"
 ## Colors — Theme Tokens Only
 
 > [!IMPORTANT]
-> Every color value in component styles and theme files **must** come from a theme-defined design token (CSS custom
-> property, XAML theme resource, …). The rules below use CSS syntax; apply them analogously to other technologies
-> (e.g. `{DynamicResource ...}` instead of `var(--...)`). This is non-negotiable — hardcoded colors break
-> theme-awareness (e.g. a `rgba(255,255,255,0.08)` divider is invisible on light themes). The repo instructions list
-> the concrete token families and the theme files that define them.
+> Every color value in component styles **must** come from a theme-defined design token (CSS custom property, XAML theme
+> resource, …). A literal color appears only as the value of a token in a theme file. The rules below use CSS syntax;
+> apply them analogously to other technologies (e.g. `{DynamicResource ...}` instead of `var(--...)`). This is
+> non-negotiable — hardcoded colors break theme-awareness (e.g. a `rgba(255,255,255,0.08)` divider is invisible on light
+> themes). The repo instructions list the concrete token families and the theme files that define them.
 
 ### The Base Theme Contract
 
@@ -130,7 +130,9 @@ applyTo: "**"
 
 - **Never invent tokens.** Before using `var(--foo)`, confirm `--foo` is declared in the base theme. An undefined
   custom property silently falls back to its initial value (often transparent or inherited) — nothing warns you.
-  If a token is missing, **add it to the base theme**.
+  If a token is missing, **add it to the base theme**. A theme only overrides it (see
+  [The Base Theme Contract](#the-base-theme-contract)). A component may declare a variable of its own (e.g. a size, or
+  the color of its current variant), but every color in it comes from a token.
 - **Never use hardcoded color fallbacks.** `var(--x, #fff)` / `var(--x, rgba(...))` is forbidden — the fallback
   masks a missing token and is not theme-aware.
 - **Comment non-obvious token choices only.** A token whose name matches its use (`--text-muted` for muted text)

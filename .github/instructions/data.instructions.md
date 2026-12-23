@@ -206,10 +206,10 @@ The category determines section placement, ordering, and naming.
 
 | Category | Returns | Examples | Section header |
 |---|---|---|---|
-| **Read API** | Entity (or list of entities) with predictable includes | `GetOrderByPublicIdAsync`, `ListRolesAsync`, `ListOrdersByCustomerAsync` | `#region Read APIs` |
-| **Projection API** | Scalar, ID, dictionary, sub-entity, or non-entity DTO | `ListRoleNamesByUserIdAsync`, `GetOrderCountsAsync`, `GetCurrentShippingAddressAsync`, `ListCustomerIdsWithAvatarAsync`, `GetAvatarAsync`, `GetPreferencesJsonAsync`, `ListOrderIdsWithoutItemsAsync` | `#region Projection APIs` |
-| **Existence Check** | `bool` (yes/no, no data) | `EmailExistsAsync`, `UsernameExistsAsync`, `IsItemInOrderAsync`, `HasOpenOrdersAsync`, `UserHasRoleAsync` | `#region Existence Checks` |
-| **Mutation API** | `bool`/`int`/freshly-loaded detached entity | `CreateOrderAsync`, `UpdateOrderAsync`, `CancelOrderAsync`, `AssignRoleToUserAsync`, `CleanupOrdersWithoutItemsAsync` | `#region Mutation APIs` |
+| **Read API** | Entity (or list of entities) with predictable includes | `GetOrderByPublicIdAsync()`, `ListRolesAsync()`, `ListOrdersByCustomerAsync()` | `#region Read APIs` |
+| **Projection API** | Scalar, ID, dictionary, sub-entity, or non-entity DTO | `ListRoleNamesByUserIdAsync()`, `GetOrderCountsAsync()`, `GetCurrentShippingAddressAsync()`, `ListCustomerIdsWithAvatarAsync()`, `GetAvatarAsync()`, `GetPreferencesJsonAsync()`, `ListOrderIdsWithoutItemsAsync()` | `#region Projection APIs` |
+| **Existence Check** | `bool` (yes/no, no data) | `EmailExistsAsync()`, `UsernameExistsAsync()`, `IsItemInOrderAsync()`, `HasOpenOrdersAsync()`, `UserHasRoleAsync()` | `#region Existence Checks` |
+| **Mutation API** | `bool`/`int`/freshly-loaded detached entity | `CreateOrderAsync()`, `UpdateOrderAsync()`, `CancelOrderAsync()`, `AssignRoleToUserAsync()`, `CleanupOrdersWithoutItemsAsync()` | `#region Mutation APIs` |
 
 #### Method Naming
 
@@ -217,11 +217,11 @@ The verb tells the caller the shape of the result:
 
 | Prefix | Returns | Example |
 |---|---|---|
-| `Get…Async` | A single object, scalar, or lookup dictionary — `null` when not found | `GetOrderAsync`, `GetOrderCountsAsync` |
-| `List…Async` | A sequence (`IReadOnlyList<T>`, `IReadOnlySet<T>`, or a page wrapping one) | `ListOrdersAsync`, `ListOrderIdsWithoutItemsAsync` |
+| `Get…Async` | A single object, scalar, or lookup dictionary — `null` when not found | `GetOrderAsync()`, `GetOrderCountsAsync()` |
+| `List…Async` | A sequence (`IReadOnlyList<T>`, `IReadOnlySet<T>`, or a page wrapping one) | `ListOrdersAsync()`, `ListOrderIdsWithoutItemsAsync()` |
 
-Never use `Get` for a sequence (`GetOrdersAsync`, `GetAllOrdersAsync`). Existence Checks and Mutation APIs follow their
-own naming rules below.
+Never use `Get` for a sequence (`GetOrdersAsync()`, `GetAllOrdersAsync()`). Existence Checks and Mutation APIs follow
+their own naming rules below.
 
 #### Method Ordering
 
@@ -250,7 +250,8 @@ own naming rules below.
 - **No combined include selector.** A `[Flags] enum XxxIncludes` parameter is forbidden — the combinations obscure the
   cost of a call. Each opt-in collection gets its own `bool` parameter instead (see below).
 - **If a hot-path needs a leaner shape**, add a dedicated method with a clear suffix (e.g.
-  `GetOrderSummaryByPublicIdAsync` returning only the order header). Do *not* add flags that *remove* default includes.
+  `GetOrderSummaryByPublicIdAsync()` returning only the order header). Do *not* add flags that *remove* default
+  includes.
 
 ##### "Predictable includes" — explicit definition
 
@@ -265,9 +266,8 @@ A Read API loads:
 `includeItems` for `OrderEntity.Items`), defaulting to `false`, and documented in the `<param>` XMLDoc with what is
 loaded. A collection that callers need almost always is still opt-in — the cost must stay visible at the call site.
 
-The **FK direction does not matter** — a one-to-one reverse navigation (e.g. `UserEntity.Preferences` where the FK lives
-on `UserPreferencesEntity.UserId`) is **also a single-entity navigation** and follows the same rule. The decisive
-question is the property type, not where the FK column lives.
+The **FK direction does not matter**: a one-to-one reverse navigation follows the same rule (see
+[Classification Rules](#classification-rules)).
 
 **Choosing the fixed set:** the method's author includes the single-entity navigations its typical consumers need.
 This is a design decision made once per method — not a per-call choice and not a promise that "everything needed" is
@@ -290,10 +290,10 @@ set, listed in `<remarks>` (or documented as an omission).
 - **Return type is intentionally lean** — scalar, ID collection, dictionary, or single sub-entity. Never the full entity
   graph.
 - **Naming**: same `Get` / `List` rule as Read APIs (see [Method Naming](#method-naming)); the return type signals the
-  projection (e.g. `Task<IReadOnlyList<string>>` for `ListRoleNamesByUserIdAsync`, `Task<IReadOnlySet<CustomerId>>`
-  for `ListCustomerIdsWithAvatarAsync`, `Task<AddressEntity?>` for `GetCurrentShippingAddressAsync` because it returns
-  a single sub-entity, not the parent).
-- **Sub-entity returns** (e.g. `GetCurrentShippingAddressAsync` returning an `AddressEntity` instead of the parent
+  projection (e.g. `Task<IReadOnlyList<string>>` for `ListRoleNamesByUserIdAsync()`, `Task<IReadOnlySet<CustomerId>>`
+  for `ListCustomerIdsWithAvatarAsync()`, `Task<AddressEntity?>` for `GetCurrentShippingAddressAsync()` because it
+  returns a single sub-entity, not the parent).
+- **Sub-entity returns** (e.g. `GetCurrentShippingAddressAsync()` returning an `AddressEntity` instead of the parent
   `CustomerEntity`) belong here, not in Read APIs — they expose only a slice of the parent's graph.
 - **Same Compiled Query rules** as Read APIs apply (see [Compiled Queries](#compiled-queries)).
 
@@ -309,8 +309,8 @@ set, listed in `<remarks>` (or documented as an omission).
   as parameters (e.g. `UpdateOrderAsync(publicId, shippingAddress, note, …)`), not as a generic `UpdateAsync(entity)`
   overload.
 - **Tracked entities never leave the service.** A mutation method loads the entity internally with tracking, validates,
-  mutates, calls `SaveChangesAsync`, and returns either a `bool` success indicator or a freshly loaded *detached*
-  entity. Callers never see a tracked entity.
+  mutates, calls `SaveChangesAsync()`, and returns a `bool` success indicator, an `int` count (e.g. a cleanup) or a
+  freshly loaded *detached* entity. Callers never see a tracked entity.
 - **Each mutation method controls its own includes.** Load only the navigations needed for that specific mutation —
   typically *less* than what the corresponding Read API loads.
 - **No "load → mutate → update" pattern across the API boundary.** Callers must not retrieve an entity via a Read API,
@@ -324,6 +324,17 @@ set, listed in `<remarks>` (or documented as an omission).
   `false` in the XMLDoc `<returns>`.
 - **Callers evaluate `bool` results.** A discarded success indicator hides a failed mutation. Every caller branches
   on the result, or states in a comment why the outcome does not matter (e.g. an idempotent delete).
+- **The store names every identifier.** A method that creates an entity takes no identifier for it from the caller
+  and returns the created entity (or its identifier). An identifier a caller could choose can be reused on purpose:
+  to overwrite a row wherever an upsert is involved, or to learn from a conflict that a row exists.
+- **A caller that needs the identifier before the write asks the store to reserve it** — for example to take a lock
+  on the new entity before it becomes visible, or to link rows it creates in one batch. The create method then takes
+  the reserved identifier and stays create-only: an identifier that is already stored is a conflict, never an update.
+- **No "create or update" for an entity with an identifier of its own.** Creating and changing are separate methods
+  (see "One service method per use case"). A singleton row that exists exactly once is the exception.
+- **A restore of a backup keeps the identifiers of the backup** — they are the data. It is the one write path that
+  takes identifiers from outside; it has its own interface, replaces the data it restores instead of adding to it,
+  and documents every row it overwrites in place. An import into existing data follows the rule above.
 
 #### Compiled Queries
 

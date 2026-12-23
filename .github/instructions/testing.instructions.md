@@ -41,7 +41,8 @@ applyTo: "**"
   call (the CI workflow is the reference for the full argument set).
 - State what ran: command, configuration, and the summary counts (total / succeeded / failed / skipped).
 - Skipped or not-run tests are not green. Name them and why they did not run.
-- Never opt into tests that call paid or external services (e.g. live model evaluations) unless the user asks for it.
+- Never opt into tests that call paid or external services (e.g. live model evaluations) unless the user asks for it
+  (how such tests are built: "External or costly resources" under Integration Tests).
 
 ### Authoring Rules
 
@@ -114,8 +115,8 @@ Assert.Equal(expected, result);
 **Special cases:**
 - If Act and Assert coincide (e.g., `Assert.Throws(...)`), use: `// Act + Assert`
 - For exception tests: `var ex = Assert.Throws<...>(() => ...)` then assert on `ex`.
-- When the message contains dynamic parts (e.g., file paths), use `Assert.Matches` with a regex that validates the full
-  message structure while tolerating the dynamic segments.
+- When the message contains parts the test cannot know in advance (e.g. a generated file path), use `Assert.Matches`
+  with a regex that validates the full message structure while tolerating those parts. Otherwise the match is exact.
 - **Always verify observable exception state** — asserting only the exception type is insufficient. Capture the
   exception and assert on its domain-relevant properties:
 
@@ -174,7 +175,7 @@ A bug fix starts with a test that reproduces the bug — and it **must be seen f
 
 A fix whose bug cannot be reproduced deterministically (thread races, behavior the framework already masks, logging,
 compiler-enforced contracts) is still allowed, but the report names it and states why no failing test exists (see
-[Coverage Exceptions](#coverage-exceptions)). Never "fix" an unconfirmed bug on suspicion alone — confirm it first,
+[Accepted Gaps](#accepted-gaps)). Never "fix" an unconfirmed bug on suspicion alone — confirm it first,
 by test or by evidence in the code.
 
 #### Staged Approach for Test Implementation
@@ -259,7 +260,7 @@ then checks the complete state the same way, and a newly added property only has
 
 #### Test Data
 
-- Prefer neutral English test data strings/examples in tests.
+- Test data is English and neutral. The exception is a test about another language or about non-ASCII text.
 
 #### Test Models
 
@@ -272,7 +273,7 @@ Minimize test-only model types — reuse existing ones where possible. New test 
 
 | File Type | Content |
 |-----------|---------|
-| `FooTests.cs` | Anchor file: `partial class`, `[Trait(...)]`, optionally simple property tests (fewer than 5) |
+| `FooTests.cs` | Anchor file: `partial class`, `[Trait(...)]`, optionally the tests of scopes with fewer than 5 tests |
 | `FooTests.Construction.cs` | Constructor and factory method tests |
 | `FooTests.Bar.cs` | Tests for method `Bar()` |
 | `FooTests.Bar.TestData.cs` | Test data (`MemberData`, `TheoryData`) that several `Bar()` tests share, or that is too large to stand before its test |
@@ -455,6 +456,8 @@ instead of failing the test. Dispose it in the test class teardown instead:
 - The SUT factory registers every instance it creates with the test class; a test that builds the SUT without the
   factory registers it explicitly. The teardown disposes the registered instances in reverse creation order, each
   bounded with `WaitAsync(TimeSpan)`, and gives every instance its attempt even when an earlier one fails.
+- Write the cleanup directly in the teardown. A helper is worth it only when several test classes share it; never add
+  one that a single teardown calls.
 - Do **not** dispose the SUT at the end of the test body or in a `try/finally` there: the trailing line is skipped
   when an assertion fails, and a timeout thrown from `finally` replaces the assertion failure.
 - A test whose scenario is the disposal itself calls `DisposeAsync()` explicitly, bounded the same way; the second
@@ -542,7 +545,6 @@ on every machine without setup and free of charge.
     for separate `+1` rows.
 - Assert on `Math.Sign(result)` rather than exact `CompareTo` return values. The `IComparable<T>` contract only
   guarantees the **sign**, not a specific value like `-1`/`0`/`1`.
-- Prefer `TheoryData<…>` over `IEnumerable<object[]>` for type safety.
 
 ### Component Tests (bUnit)
 
@@ -577,6 +579,8 @@ Use **Coverlet** to measure coverage. Focus on uncovered lines/branches, edge ca
 - **Private members are the exception:** they are implementation details and are covered through the members that
   use them. If a private member's logic is complex enough to need its own tests, extract it into a testable
   (`internal`) type or method instead of testing it indirectly with contrived scenarios.
+- **Auto-properties are the other exception:** they need no test of their own (see
+  [No Trivial or Tautological Tests](#no-trivial-or-tautological-tests)). A property with code of its own needs one.
 
 #### Coverage Exceptions
 
@@ -597,10 +601,9 @@ a data class gains logic (computed property, method, validation), remove the att
 100% is the target, not an end in itself. A reachable path may stay uncovered when covering it would cost
 disproportionate effort — but only **visibly justified**:
 
-- **Typical cases:** error paths that require simulating platform failures (e.g. an I/O error mid-system-call),
-  thread races that cannot be reproduced deterministically, code that only runs on another platform/host, unreachable
-  guards (`throw new UnreachableException()`, see [csharp.instructions.md](csharp.instructions.md)). A state that
-  external input (database, files, deserialization, callers) can produce is **not** unreachable and must be tested.
+- **Typical cases:** error paths that require simulating platform failures (e.g. an I/O error mid-system-call), thread
+  races that cannot be reproduced deterministically, code that only runs on another platform/host. A state that external
+  input (database, files, deserialization, callers) can produce is **not** unreachable and must be tested.
 - **Improve testability first.** Before accepting a gap, check whether a small seam (`TimeProvider`, an injectable
   dependency, an extracted pure method) makes the path testable — often cheaper than expected.
 - **Document the gap** with a short comment at the code or in the test narrative explaining why the path is not
