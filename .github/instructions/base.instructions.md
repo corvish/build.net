@@ -144,6 +144,10 @@ convenience reflex.
    non-public members) — build a small component or helper the project owns instead.
 4. **The user owns the trade-off decision.** Your job is to surface the choice with full context (effort, risk,
    maintenance cost of each option), not to pre-decide based on perceived effort.
+5. **A second finding of the same kind calls for a central solution.** When a bug has the same structural cause as an
+   earlier one, do not add another local fix. Find the one place that closes the whole class and propose it first.
+6. **One hole, one patch.** When a central solution replaces local fixes, remove them together with the tests that only
+   cover them. A local check stays only for a case the central solution does not cover, and that case is named.
 
 #### The Only Exception: User-Approved Interim Steps
 
