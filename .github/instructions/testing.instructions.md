@@ -563,6 +563,11 @@ UI specifics:
   about it — and say so in a comment.
 - **Interactions go through the DOM.** Trigger events via the rendered element (`Click()`, `Change(...)`, `Input(...)`)
   instead of invoking component methods directly.
+- **An event that follows an awaited completion is awaited itself.** When a test has awaited a task that another thread
+  may complete (the handler of an earlier event, an answer released by a fake), the renderer can still be busy. A
+  synchronous `Click()` is then only queued, and the assertions run before its effect. Use the awaited variant, bounded
+  like every intentional wait: `await element.ClickAsync(...).WaitAsync(...)`. If the handler is meant to stay pending,
+  keep its task and wait for the visible effect with `WaitForAssertion()`.
 - **Register only what the component needs** in `Services` (fakes over real implementations); a missing service
   should fail loudly rather than be hidden by a catch-all registration.
 
